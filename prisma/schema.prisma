@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  journals  Journal[]
+  healths   Health[]
+  finances  Finance[]
+
+  @@map("users")
+}
+
+model Journal {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime @db.Date
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("journals")
+}
+
+model Health {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime @db.Date
+  breakfast String?  @db.Text
+  lunch     String?  @db.Text
+  dinner    String?  @db.Text
+  snack     String?  @db.Text
+  exercise  String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("healths")
+}
+
+model Finance {
+  id          String   @id @default(uuid())
+  userId      String
+  date        DateTime @db.Date
+  amount      Int
+  description String
+  category    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("finances")
+}
